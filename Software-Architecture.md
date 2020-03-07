@@ -2,7 +2,7 @@
 
 *Legends of Majestic Steel* is created using the [Godot game engine](https://godotengine.org/).
 
-## Core elements
+## Actor elements
 
 ### Actor
 
@@ -29,6 +29,21 @@ Encapsulates general statistic about an Actor like its strength or maximum movem
 Encapsulates an Actor's current condition in a battle.
 * Keeps track of an Actor's current movement range and what cells its Actor may enter.
 * Keeps track of whether or not the Actor's turn is finished.
+
+### Ability
+
+***ToDo:*** Abilities are a work in progress.
+
+Any attack or spell an Actor may do.
+* **get_range** returns what cells may be potentially targeted from a given source cell.
+  * The source cell may not be the Actor's current cell.
+* **get_valid_targets** is the subset of **get_range** that may actually be targeted from a given source cell.
+  * e.g. An attack may target any enemy Actor within two cells. ***get_range*** returns all cells that are within two cells of the current Actor while **get_valid_targets** only gets the cells that are within two cells and have enemies on them
+* **get_aoe**, for area-of-effect, is all cells that an Ability impacts around a given target cell.
+ * The AOE for many abilities is just the single target cell.
+* **start** runs the Ability with a given target and the Actor's current cell as the source cell.
+
+## Map elements
 
 ### Map
 
@@ -78,6 +93,10 @@ What an Actor does during its turn. Given to the TurnManager by an Actor's Contr
 
 A subclass of Action. Makes an Actor move along a given path.
 * May pass in a BattleGUI, which makes the Move cancel itself and stop the Actor's movement early when the mouse is clicked. This is used by the Player controller.
+
+### AbilityAction
+
+A subclass of Action. Makes an Actor use an Ability on a given target.
 
 ## Battle control
 

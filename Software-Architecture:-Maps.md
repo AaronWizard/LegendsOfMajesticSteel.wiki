@@ -1,4 +1,4 @@
-## Map
+## Maps
 
 The map a battle takes place on. Scenes inheriting from Map are individual maps loaded by the game.
 * Actors are placed in the **Ground** node.

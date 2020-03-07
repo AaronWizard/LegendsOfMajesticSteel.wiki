@@ -1,5 +1,3 @@
-# Software Architecture - Actors
-
 ## Actor
 
 A character on the map. Scenes inheriting the Actor scene represent concrete actors.

@@ -1,6 +1,6 @@
 *Legends of Majestic Steel* is created using the [Godot game engine](https://godotengine.org/).
 
-* [Actors](Software-Architecture:-Actors)
+* [Actors](https://github.com/AaronWizard/LegendsOfMajesticSteel/wiki/Software-Architecture:-Actors)
 
 ## Map elements
 

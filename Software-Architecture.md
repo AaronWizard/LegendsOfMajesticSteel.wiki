@@ -2,7 +2,7 @@
 
 *Legends of Majestic Steel* is created using the [Godot game engine](https://godotengine.org/).
 
-## Battle elements
+## Core elements
 
 ### Actor
 
@@ -10,14 +10,76 @@ A character on the map. Scenes inheriting the Actor scene represent concrete act
 * Actors are meant to be used on a Map. Have a *map* property which is a Map.
 * Actors have **Stats** to encapsulate stats such as strength or movement range.
 * Actors have **BattleStats** to encapsulate their current battle and turn condition such as health and what tiles they may move to.
+* Actors may have a set of **Ability** nodes representing what attacks or spells they have.
+* An Actor may be given a **Controller* node, which sets the Actor's **controller** property.
 * Actors have a **cell** property to determine what tile cell they are on. Along with the **tile_size** property, setting this controls the actor's pixel position.
   * When the game starts, actors are snapped to the nearest tile cell. When creating maps it's good practice to turn on grid snapping when placing actors.
 * Actors have a **cell_offset** property, which positions the actor's sprite away from the position controlled by the **cell** property. The offset is in tile cell units. This allows animating the actor's sprite without modifying its cell, such as when the actor moves between cells.
   * The offset of the actor's sprite is represented by a [Position2D](https://docs.godotengine.org/en/stable/classes/class_position2d.html) pivot.
   * ***ToDo:*** Some animations modify the offset with tweens (e.g. movement between tiles) while other animations modify the sprite's position directly with animation players (e.g. the bounce when an actor moves). Need to clean this up.
 * Actors have a [RemoteTransform2D](https://docs.godotengine.org/en/stable/classes/class_remotetransform2d.html), primarily for the camera.
+* Actors have a **faction** property that controls what other Actors are its allies or enemies.
 
-## Core game elements
+### Stats
+
+Encapsulates general statistic about an Actor like its strength or maximum movement range.
+
+### BattleStats
+
+Encapsulates an Actor's current condition in a battle.
+* Keeps track of an Actor's current movement range and what cells its Actor may enter.
+* Keeps track of whether or not the Actor's turn is finished.
+
+### Map
+
+The map a battle takes place on. Scenes inheriting from Map are individual maps loaded by the game.
+* Actors are placed in the **Ground** node.
+* Maps keep track of what Actors are on it, and can determine whether a given Actor may be placed at a given cell.
+* Maps are assigned a *TilePropertiesSet* PackedScene that controls tile type properties.
+
+### TilePropertiesSet
+
+A set of tile properties. Given a tile name, can get a TileProperties node if one exists for that tile type.
+
+### TileProperties
+
+The properties of a certain tile type, such as whether it blocks movement.
+* ***ToDo:*** Add support for events that occur when an actor steps on cells with a certain type, such as doors or lava.
+
+## Actor control
+
+### Controller
+
+Base class for controlling Actors. Controller subclass instances are meant to be assigned to inherited Actor scenes.
+* Assigns itself to its parent Actor's **controller** property at runtime.
+* Triggered by the method **determine_action**. When a Controller is finished it emits the **determined_action** signal with an Action object.
+  * Passing null to the **determined_action** represents a wait action where the Controller is skipping its Actor's turn.
+  * The **determine_action** method is passed a BattleGUI. What is done with the BattleGUI depends on the subclass. Player controllers will want to make to enable camera dragging, turn on the action buttons, and listen to the GUI's mouse events. Any modifications to the gui are meant to be cleaned up when the controller is finished with it.
+
+### Player
+
+The Controller subclass used by player Actors.
+
+### AI
+
+The Controller subclass used by AI controlled Actors.
+
+### BreadthFirstSearch
+
+A helper class for determining Actor movement ranges.
+
+### Action
+
+What an Actor does during its turn. Given to the TurnManager by an Actor's Controller.
+* The **start** method runs the Action. The signal **finished** notifies when the Action is finished.
+* ***ToDo:*** Controllers decide if an Action finishes its Actor's turn or not. May want to move this to the Action itself.
+
+### Move
+
+A subclass of Action. Makes an Actor move along a given path.
+* May pass in a BattleGUI, which makes the Move cancel itself and stop the Actor's movement early when the mouse is clicked. This is used by the Player controller.
+
+## Battle control
 
 ### Game
 
